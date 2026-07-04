@@ -69,7 +69,7 @@ export const NewProject: React.FC<NewProjectProps> = ({
       onClose();
     } catch (err: any) {
       console.log("STATUS:", err.response?.status);
-      console.log("DATA:", err.response?.data);   // 🔥 THIS IS THE KEY
+      console.log("DATA:", err.response?.data);
       console.log("HEADERS:", err.response?.headers);
     } finally {
       setIsSubmitting(false);

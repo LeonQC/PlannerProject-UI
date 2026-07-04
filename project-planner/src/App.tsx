@@ -1,38 +1,30 @@
-// src/App.tsx
-import { Routes, Route, Navigate, Outlet } from 'react-router-dom';
-import { useAuth } from './context/AuthContext';
+import { Routes, Route, Navigate, Outlet, useParams } from "react-router-dom";
+import { useAuth } from "./context/AuthContext";
+import { ProjectProvider } from "./context/ProjectContext";
 
-// Layout Structure
-import { Sidebar } from './components/Sidebar';
-import { Topbar } from './components/Topbar';
-import { ProjectNav } from './components/ProjectNav';
-
-import { HomePage } from './components/HomePage';
-import { LoginPage } from './components/LoginPage';
-import { RegisterPage } from './components/RegisterPage';
-import { Summary } from './components/Summary';
-import { Timeline } from './components/Timeline';
-import { KanbanBoard } from './components/KanbanBoard';
-import { Backlog } from './components/Backlog';
-import { Calendar } from './components/Calendar';
-import { List } from './components/List';
-import { Development } from './components/Development';
-import { Archived } from './components/Archived';
+// Layout & Pages
+import { Sidebar } from "./components/Sidebar";
+import { Topbar } from "./components/Topbar";
+import { ProjectNav } from "./components/ProjectNav";
+import { HomePage } from "./components/HomePage";
+import { LoginPage } from "./components/LoginPage";
+import { RegisterPage } from "./components/RegisterPage";
+import { ForYouPage } from "./components/ForYouPage";
+import { Backlog } from "./components/Backlog/Backlog";
+import { Timeline } from "./components/Timeline";
+import { List } from "./components/List";
+import { Development } from "./components/Development";
+import { Archived } from "./components/Archived";
+import "./app.css";
+import { KanbanBoard } from "./components/Board/KanbanBoard";
+import { Summary } from "./components/Summary/Summary";
+import { Calendar } from "./components/Calendar/Calendar";
 
 const ProtectedLayout = () => {
   const { user, isAuthenticated, isLoading, logout } = useAuth();
 
-  if (isLoading) {
-    return (
-      <div className="flex h-screen w-screen items-center justify-center bg-[#16181a]">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-slate-600 border-t-indigo-500" />
-      </div>
-    );
-  }
-
-  if (!isAuthenticated) {
-    return <Navigate to="/login" replace />;
-  }
+  if (isLoading) return <div>Loading...</div>;
+  if (!isAuthenticated) return <Navigate to="/login" replace />;
 
   return (
     <div className="flex h-screen w-full bg-[#16181a] overflow-hidden">
@@ -41,7 +33,7 @@ const ProtectedLayout = () => {
         <Topbar user={user} isLoading={isLoading} onLogout={logout} />
         <ProjectNav />
         <div className="flex-1 overflow-y-auto p-6 text-slate-100">
-          <Outlet /> {/* Renders the nested routes (Summary, Board, etc.) */}
+          <Outlet />
         </div>
       </div>
     </div>
@@ -53,26 +45,64 @@ export default function App() {
 
   return (
     <Routes>
-      {/* --- Public Paths --- */}
-      <Route path="/" element={!isAuthenticated ? <HomePage /> : <Navigate to="/app/summary" replace />} />
-      <Route path="/login" element={!isAuthenticated ? <LoginPage onLogin={login} /> : <Navigate to="/app/summary" replace />} />
-      <Route path="/register" element={!isAuthenticated ? <RegisterPage /> : <Navigate to="/app/summary" replace />} />
+      <Route
+        path="/"
+        element={
+          !isAuthenticated ? (
+            <HomePage />
+          ) : (
+            <Navigate to="/app/for-you" replace />
+          )
+        }
+      />
+      <Route
+        path="/login"
+        element={
+          !isAuthenticated ? (
+            <LoginPage onLogin={login} />
+          ) : (
+            <Navigate to="/app/for-you" replace />
+          )
+        }
+      />
+      <Route
+        path="/register"
+        element={
+          !isAuthenticated ? (
+            <RegisterPage />
+          ) : (
+            <Navigate to="/app/for-you" replace />
+          )
+        }
+      />
 
-      {/* --- Protected Dashboard Area 🔒 --- */}
       <Route path="/app" element={<ProtectedLayout />}>
-        <Route path="summary" element={<Summary />} />
-        <Route path="timeline" element={<Timeline />} />
-        <Route path="board" element={<KanbanBoard />} />
-        <Route path="backlog" element={<Backlog />} />
-        <Route path="calendar" element={<Calendar />} />
-        <Route path="list" element={<List />} />
-        <Route path="development" element={<Development />} />
-        <Route path="archived" element={<Archived />} />
-        <Route path="" element={<Navigate to="summary" replace />} />
+        <Route path="for-you" element={<ForYouPage />} />
+
+        <Route path="project/:projectId" element={<ProjectProviderWrapper />}>
+          <Route path="summary" element={<Summary />} />
+          <Route path="backlog" element={<Backlog />} />
+          <Route path="board" element={<KanbanBoard />} />
+          <Route path="calendar" element={<Calendar />} />
+          <Route path="timeline" element={<Timeline />} />
+          <Route path="list" element={<List />} />
+          <Route path="development" element={<Development />} />
+          <Route path="archived" element={<Archived />} />
+          <Route index element={<Navigate to="summary" replace />} />
+        </Route>
       </Route>
 
-      {/* Catch-all fallback */}
-      <Route path="*" element={<Navigate to={isAuthenticated ? "/app/summary" : "/"} replace />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
 }
+
+// Simple wrapper to inject context
+const ProjectProviderWrapper = () => {
+  const { projectId } = useParams();
+  return (
+    <ProjectProvider projectId={Number(projectId)}>
+      <Outlet />
+    </ProjectProvider>
+  );
+};

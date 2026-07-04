@@ -7,14 +7,7 @@ import {
   LogOut, 
   Bell, 
   HelpCircle} from 'lucide-react';
-
-// Use your exact backend data structure
-export interface UserResponseDto {
-  id: number;
-  username: string;
-  email: string;
-  rowVersion: number;
-}
+import type { UserResponseDto } from '../types/user';
 
 interface ProfileDropdownProps {
   user: UserResponseDto | null;
@@ -48,7 +41,6 @@ export const ProfileDropdown: React.FC<ProfileDropdownProps> = ({
 
   return (
     <div className="relative inline-block text-left" ref={dropdownRef}>
-      {/* Top Navbar Action Group */}
       <div className="flex items-center gap-4">
         <button className="text-slate-400 hover:text-slate-200 transition-colors p-1.5 rounded-lg hover:bg-slate-800/50" aria-label="Notifications">
           <Bell className="w-4 h-4" />
@@ -60,7 +52,6 @@ export const ProfileDropdown: React.FC<ProfileDropdownProps> = ({
           <Settings className="w-4 h-4" />
         </button>
 
-        {/* User Interactive Avatar Button */}
         <button
           onClick={() => !isLoading && setIsOpen(!isOpen)}
           disabled={isLoading}
