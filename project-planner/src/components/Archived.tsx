@@ -1,56 +1,116 @@
-import { useState } from 'react';
-import { 
-  Search, 
-  ArchiveRestore, 
-  Trash2, 
-  AlertCircle, 
-  CheckSquare, 
+import { useState } from "react";
+import {
+  Search,
+  ArchiveRestore,
+  Trash2,
+  AlertCircle,
+  CheckSquare,
   Archive,
-  Info
-} from 'lucide-react';
-import type { ArchivedIssue } from '../types';
+  Info,
+} from "lucide-react";
+import type { ArchivedIssue } from "../types/types";
 
 const INITIAL_ARCHIVED_ISSUES: ArchivedIssue[] = [
-  { id: 'arch-1', key: 'SCRUM-4', title: 'Legacy support for Internet Explorer 11 flexbox patches', type: 'task', archivedAt: '2026-04-12', archivedBy: 'Sarah Connor', originalStatus: 'done' },
-  { id: 'arch-2', key: 'SCRUM-9', title: 'Deprecate old local-storage caching service alternative layers', type: 'story', archivedAt: '2026-05-20', archivedBy: 'Alex Mercer', originalStatus: 'done' },
-  { id: 'arch-3', key: 'SCRUM-2', title: 'Experimental proof-of-concept: Web3 wallet authentication', type: 'story', archivedAt: '2026-06-01', archivedBy: 'Jane Doe', originalStatus: 'to-do' },
-  { id: 'arch-4', key: 'SCRUM-18', title: 'Investigate memory leaks caused by WebGL test wrappers', type: 'bug', archivedAt: '2026-06-02', archivedBy: 'Alex Mercer', originalStatus: 'in-progress' },
+  {
+    id: "arch-1",
+    key: "SCRUM-4",
+    title: "Legacy support for Internet Explorer 11 flexbox patches",
+    type: "task",
+    archivedAt: "2026-04-12",
+    archivedBy: "Sarah Connor",
+    originalStatus: "done",
+  },
+  {
+    id: "arch-2",
+    key: "SCRUM-9",
+    title: "Deprecate old local-storage caching service alternative layers",
+    type: "story",
+    archivedAt: "2026-05-20",
+    archivedBy: "Alex Mercer",
+    originalStatus: "done",
+  },
+  {
+    id: "arch-3",
+    key: "SCRUM-2",
+    title: "Experimental proof-of-concept: Web3 wallet authentication",
+    type: "story",
+    archivedAt: "2026-06-01",
+    archivedBy: "Jane Doe",
+    originalStatus: "to-do",
+  },
+  {
+    id: "arch-4",
+    key: "SCRUM-18",
+    title: "Investigate memory leaks caused by WebGL test wrappers",
+    type: "bug",
+    archivedAt: "2026-06-02",
+    archivedBy: "Alex Mercer",
+    originalStatus: "in-progress",
+  },
 ];
 
 export function Archived() {
-  const [archivedItems, setArchivedItems] = useState<ArchivedIssue[]>(INITIAL_ARCHIVED_ISSUES);
-  const [searchTerm, setSearchTerm] = useState('');
+  const [archivedItems, setArchivedItems] = useState<ArchivedIssue[]>(
+    INITIAL_ARCHIVED_ISSUES,
+  );
+  const [searchTerm, setSearchTerm] = useState("");
 
   // Handle restoring an item back to the project lifecycle
   const handleRestore = (id: string, itemKey: string) => {
-    setArchivedItems(prev => prev.filter(item => item.id !== id));
-    alert(`${itemKey} has been successfully restored back to your active Backlog pool!`);
+    setArchivedItems((prev) => prev.filter((item) => item.id !== id));
+    alert(
+      `${itemKey} has been successfully restored back to your active Backlog pool!`,
+    );
   };
 
   // Helper renderer for ticket type icons
-  const renderTypeIcon = (type: ArchivedIssue['type']) => {
+  const renderTypeIcon = (type: ArchivedIssue["type"]) => {
     switch (type) {
-      case 'story': return <span className="text-[12px]" title="Story">📗</span>;
-      case 'bug': return <div className="w-3.5 h-3.5 bg-[#ca3521] rounded-sm flex items-center justify-center text-white" title="Bug"><AlertCircle size={10} strokeWidth={3} /></div>;
-      case 'task': return <div className="w-3.5 h-3.5 bg-[#4bade8] rounded-sm flex items-center justify-center text-white" title="Task"><CheckSquare size={10} strokeWidth={3} /></div>;
+      case "story":
+        return (
+          <span className="text-[12px]" title="Story">
+            📗
+          </span>
+        );
+      case "bug":
+        return (
+          <div
+            className="w-3.5 h-3.5 bg-[#ca3521] rounded-sm flex items-center justify-center text-white"
+            title="Bug"
+          >
+            <AlertCircle size={10} strokeWidth={3} />
+          </div>
+        );
+      case "task":
+        return (
+          <div
+            className="w-3.5 h-3.5 bg-[#4bade8] rounded-sm flex items-center justify-center text-white"
+            title="Task"
+          >
+            <CheckSquare size={10} strokeWidth={3} />
+          </div>
+        );
     }
   };
 
-  const filteredItems = archivedItems.filter(item =>
-    item.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    item.key.toLowerCase().includes(searchTerm.toLowerCase())
+  const filteredItems = archivedItems.filter(
+    (item) =>
+      item.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      item.key.toLowerCase().includes(searchTerm.toLowerCase()),
   );
 
   return (
     <div className="p-6 bg-[#16181a] text-[#deebff] min-h-screen flex flex-col space-y-4">
-      
       {/* --- ARCHIVE WORKSPACE HEADER --- */}
       <div className="flex flex-wrap items-center justify-between gap-4 pb-2">
         <div>
           <h2 className="text-2xl font-bold tracking-tight flex items-center gap-2">
             <Archive size={24} className="text-[#99a0a8]" /> Archived Work Items
           </h2>
-          <p className="text-sm text-[#99a0a8]">View historical records of tickets removed from current boards or active lists.</p>
+          <p className="text-sm text-[#99a0a8]">
+            View historical records of tickets removed from current boards or
+            active lists.
+          </p>
         </div>
       </div>
 
@@ -58,8 +118,9 @@ export function Archived() {
       <div className="bg-[#22272b] border-l-4 border-amber-500/70 p-3 rounded flex gap-3 text-xs text-[#99a0a8] max-w-4xl">
         <Info size={16} className="text-amber-400 shrink-0 mt-0.5" />
         <p>
-          Archived items are completely isolated from active calculations, search queries, and velocity burndown reports. 
-          Restoring an item will drop it back into the unassigned backlog queue automatically.
+          Archived items are completely isolated from active calculations,
+          search queries, and velocity burndown reports. Restoring an item will
+          drop it back into the unassigned backlog queue automatically.
         </p>
       </div>
 
@@ -67,9 +128,9 @@ export function Archived() {
       <div className="flex items-center gap-2">
         <div className="relative">
           <Search className="absolute left-2.5 top-2 h-3.5 w-3.5 text-[#99a0a8]" />
-          <input 
-            type="text" 
-            placeholder="Search archived items..." 
+          <input
+            type="text"
+            placeholder="Search archived items..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="bg-[#22272b] border border-[#454f59] rounded px-3 py-1 pl-8 text-xs focus:outline-none focus:border-blue-500 w-64 text-white placeholder-[#99a0a8]"
@@ -91,18 +152,23 @@ export function Archived() {
                 <th className="w-[10%] pr-4 text-center">Actions</th>
               </tr>
             </thead>
-            
+
             <tbody className="divide-y divide-[#2c3136]/60 text-sm">
               {filteredItems.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="p-8 text-center text-xs text-[#99a0a8] italic bg-[#1d2125]">
+                  <td
+                    colSpan={6}
+                    className="p-8 text-center text-xs text-[#99a0a8] italic bg-[#1d2125]"
+                  >
                     No matching archived records found.
                   </td>
                 </tr>
               ) : (
                 filteredItems.map((item) => (
-                  <tr key={item.id} className="hover:bg-[#22272b]/30 group transition-colors h-12">
-                    
+                  <tr
+                    key={item.id}
+                    className="hover:bg-[#22272b]/30 group transition-colors h-12"
+                  >
                     {/* Type Icon */}
                     <td className="pl-4 align-middle text-center">
                       {renderTypeIcon(item.type)}
@@ -114,7 +180,10 @@ export function Archived() {
                     </td>
 
                     {/* Summary */}
-                    <td className="px-3 text-[#deebff] align-middle truncate line-through decoration-gray-600" title={item.title}>
+                    <td
+                      className="px-3 text-[#deebff] align-middle truncate line-through decoration-gray-600"
+                      title={item.title}
+                    >
                       {item.title}
                     </td>
 
@@ -131,15 +200,19 @@ export function Archived() {
                     {/* Action Triggers */}
                     <td className="pr-4 align-middle">
                       <div className="flex items-center justify-center gap-1">
-                        <button 
+                        <button
                           onClick={() => handleRestore(item.id, item.key)}
                           className="p-1.5 hover:bg-[#2c3136] rounded text-[#579dff] hover:text-blue-300 transition-colors"
                           title="Restore item to Backlog"
                         >
                           <ArchiveRestore size={15} />
                         </button>
-                        <button 
-                          onClick={() => alert(`Permanently deleting items isn't available in standard history templates.`)}
+                        <button
+                          onClick={() =>
+                            alert(
+                              `Permanently deleting items isn't available in standard history templates.`,
+                            )
+                          }
                           className="p-1.5 hover:bg-[#ca3521]/20 rounded text-[#99a0a8] hover:text-red-400 transition-colors"
                           title="Delete permanently"
                         >
@@ -147,7 +220,6 @@ export function Archived() {
                         </button>
                       </div>
                     </td>
-
                   </tr>
                 ))
               )}
@@ -155,7 +227,6 @@ export function Archived() {
           </table>
         </div>
       </div>
-
     </div>
   );
 }
